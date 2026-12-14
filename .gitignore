@@ -1,0 +1,66 @@
+# Build directories
+build/
+cmake-build-*/
+out/
+dist/
+# Compiled binaries and object files
+*.o
+*.obj
+*.a
+*.so
+*.dll
+*.exe
+*.out
+*.elf
+*.pinfo
+*.sym
+*.map
+# QNX build artifacts
+*.qcc
+*.qnx
+*.dump
+core
+core.*
+# Temporary and backup files
+*.tmp
+*.temp
+*.bak
+*.backup
+*~
+*.swp
+*.swo
+*.orig
+# Logs
+*.log
+logs/
+# IDE and editor files
+.vscode/
+.idea/
+*.code-workspace
+.vs/
+# Operating system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+# CMake generated files
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile.cmake
+# Test-generated temporary output
+test_output/
+test-results/
+*.prof
+*.gcda
+*.gcno
+# Python cache (if helper scripts are added)
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+# Keep source, documentation and results
+!important-results.txt
+!important-results.csv
+!important-results.json
+!important-results.md
