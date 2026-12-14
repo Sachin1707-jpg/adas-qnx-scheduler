@@ -248,47 +248,68 @@ For a zero target frame time, the tested implementation executes depth processin
 
 ## Repository Structure
 
-The following is the recommended organisation for the repository. Keep the actual filenames consistent with the source files committed to GitHub.
+This tree lists the source, test, result, and documentation files currently present in the repository.
 
 ```text
 adas-qnx-scheduler/
-│
-├── src/
-│   ├── depth_scheduler.cpp
-│   └── fuzzy_scheduler.cpp
-│
 ├── include/
 │   ├── depth_scheduler.hpp
 │   └── fuzzy_scheduler.hpp
-│
+├── results/
+│   ├── cpu_load/
+│   │   ├── ADAS_CPU_Losd_Impact_Test.png
+│   │   └── Threads.png
+│   ├── ipc/
+│   │   ├── IPC_Configuration.png
+│   │   ├── IPC_Configuration_Run.png
+│   │   ├── IPC_Performance_Benchmark.png
+│   │   ├── IPC_Scheduler_Test.png
+│   │   └── QNX_Separate-Process IPC Test.png
+│   ├── scheduler/
+│   │   ├── ADAS_Repeated_Benchmark.png
+│   │   ├── ADAS_Scheduler_Benchmark.png
+│   │   ├── ADAS_Scheduler_Consistency_Test.png
+│   │   ├── ADAS_Scheduler_Consistency_test-2.png
+│   │   ├── ADAS_Scheduler_Consistency_test_final.png
+│   │   ├── Depth_Scheduler_Test.png
+│   │   └── QNX_configuration.png
+│   └── timer/
+│       ├── ADAS_Timer_Stability_Test.png
+│       ├── Deadline_miss_detection.png
+│       ├── Depth_scheduler_timing_test.png
+│       ├── Monitoring_test-2.png
+│       ├── Monitoring_test.png
+│       ├── Periodic_Timer_test.png
+│       └── Timer_accuracy_test.png
+├── src/
+│   ├── cpu_load_test.cpp
+│   ├── depth_scheduler.cpp
+│   ├── fuzzy_scheduler.cpp
+│   ├── ipc_client.cpp
+│   ├── ipc_server.cpp
+│   ├── scheduler_test.cpp
+│   ├── timer_priority_test.cpp
+│   └── timer_stability_test.cpp
 ├── tests/
-│   ├── scheduler_initial_timing_test.cpp
-│   ├── scheduler_performance_benchmark.cpp
-│   ├── scheduler_repeated_benchmark.cpp
-│   ├── scheduler_resource_monitor_test.cpp
-│   ├── scheduler_realtime_priority_test.cpp
-│   ├── scheduler_periodic_timer_test.cpp
-│   ├── scheduler_timer_accuracy_test.cpp
-│   ├── scheduler_deadline_miss_test.cpp
 │   ├── scheduler_consistency_test.cpp
 │   ├── scheduler_consistency_test_v2.cpp
-│   ├── scheduler_extended_consistency_test.cpp
 │   ├── scheduler_cpu_memory_monitor.cpp
-│   └── scheduler_qnx_threaded_ipc_test.cpp
-│
-├── results/
-│   ├── scheduler/
-│   ├── ipc/
-│   ├── cpu-memory/
-│   └── timer/
-│
+│   ├── scheduler_deadline_miss_test.cpp
+│   ├── scheduler_extended_consistency_test.cpp
+│   ├── scheduler_initial_timing_test.cpp
+│   ├── scheduler_performance_benchmark.cpp
+│   ├── scheduler_periodic_timer_test.cpp
+│   ├── scheduler_qnx_threaded_ipc_test.cpp
+│   ├── scheduler_realtime_priority_test.cpp
+│   ├── scheduler_repeated_benchmark.cpp
+│   ├── scheduler_resource_monitor_test.cpp
+│   └── scheduler_timer_accuracy_test.cpp
+├── .gitignore
 ├── Makefile
-├── README.md
-├── LICENSE
-└── .gitignore
+└── README.md
 ```
 
-The structure is illustrative. Include only files that actually exist and have been verified. The separate-process IPC source and other test programs should also be added under `tests/` using their actual filenames.
+The separate-process IPC experiment is implemented by `src/ipc_server.cpp` and `src/ipc_client.cpp`. The separate-process client is in `src/`, not `tests/`.
 
 ---
 
@@ -304,7 +325,7 @@ The structure is illustrative. Include only files that actually exist and have b
 
 - QNX Software Development Platform 8.0.
 - QNX SDP 8.0 compiler and build tools.
-- C++17-compatible toolchain.
+- A C++ toolchain; the Makefile does not select a C++ language standard.
 - Make.
 - QNX 8.0 x86_64 target environment.
 
@@ -314,8 +335,9 @@ The structure is illustrative. Include only files that actually exist and have b
 | ------------------- | ------------------- |
 | QNX SDP             | 8.0                 |
 | Target architecture | x86_64              |
+| Target              | `QNX8_ADAS_Target`  |
 | Compiler            | QNX `q++`           |
-| C++ standard        | C++17               |
+| C++ language mode   | Not specified by the Makefile |
 | Build system        | Make                |
 | Target environment  | QNX virtual machine |
 
@@ -333,142 +355,73 @@ Verify the compiler:
 q++ --version
 ```
 
-Check that the QNX compiler variant is available:
+Check that the QNX x86_64 C++ compiler variant is available:
 
 ```bash
-q++ -Vgcc_ntox86_64
+q++ -Vgcc_ntox86_64_cxx
 ```
 
-The project was built using the following compiler variant:
-
-```text
-gcc_ntox86_64_cxx
-```
+The Makefile selects this same compiler variant by default for `PLATFORM=x86_64`.
 
 ---
 
 ## Build Instructions
 
-Clone the repository:
+Run Make from the repository root in the configured QNX development environment. The Makefile defaults to `PLATFORM=x86_64`, `BUILD_PROFILE=debug`, and `build/x86_64-debug/` for executable output. Its compiler is `q++ -Vgcc_ntox86_64_cxx`, with `-Iinclude` and `-Wall -fmessage-length=0 -g -O0 -fno-builtin` for the default debug profile. It does not pass a `-std` option.
+
+`make all` builds the six executables below; `make` has the same effect because `all` is the first target.
 
 ```bash
-git clone https://github.com/Sachin1707-jpg/adas-qnx-scheduler.git
+make all
 ```
 
-Enter the project directory:
+| Make target | Source dependencies | Output |
+| ----------- | ------------------- | ------ |
+| `scheduler` | `src/scheduler_test.cpp`, `src/depth_scheduler.cpp`, `src/fuzzy_scheduler.cpp` | `build/x86_64-debug/adas_qnx_scheduler` |
+| `server` | `src/ipc_server.cpp`, `src/depth_scheduler.cpp`, `src/fuzzy_scheduler.cpp` | `build/x86_64-debug/adas_ipc_server` |
+| `client` | `src/ipc_client.cpp` | `build/x86_64-debug/adas_ipc_client` |
+| `cpu_test` | `src/cpu_load_test.cpp`, `src/depth_scheduler.cpp`, `src/fuzzy_scheduler.cpp` | `build/x86_64-debug/adas_cpu_load_test` |
+| `timer_test` | `src/timer_stability_test.cpp` | `build/x86_64-debug/adas_timer_stability_test` |
+| `priority_test` | `src/timer_priority_test.cpp` | `build/x86_64-debug/adas_timer_priority_test` |
+
+Build a single executable with its listed target, for example:
 
 ```bash
-cd adas-qnx-scheduler
+make scheduler
 ```
 
-Build the project using the Makefile:
+Other Makefile targets are `make clean` (removes the current output directory) and `make rebuild` (runs `clean` followed by `all`). The Makefile also defines `release`, `coverage`, and `profile` flag sets; the default is `debug`. The non-default profiles use `-O2`, `-g -O0 -ftest-coverage -fprofile-arcs`, and `-g -O0 -finstrument-functions`, respectively, in addition to `-Wall -fmessage-length=0`.
 
-```bash
-make
-```
-
-If the Makefile defines a clean target:
-
-```bash
-make clean
-```
-
-Then rebuild:
-
-```bash
-make
-```
-
-The Makefile should use the QNX compiler variant:
-
-```makefile
-QXX = q++ -Vgcc_ntox86_64_cxx
-```
-
-Use the targets defined in the committed Makefile to build individual test programs.
-
-**Note:** The exact executable names and individual Makefile target names should be documented here after confirming them against the final Makefile.
+The `tests/*.cpp` files are not referenced by the Makefile and have no build targets here. Their compilation commands and executable paths need confirmation; they are not included in `make all`.
 
 ---
 
 ## Running the Tests
 
-Run the test executables on the QNX target environment, not on a normal Linux terminal.
+First build the required executable(s) from the repository root using the targets above. Run the resulting binaries on `QNX8_ADAS_Target` (x86_64), not on a normal Linux terminal. The commands below assume the build outputs are available on that target. The repository does not specify a build-output transfer/deployment command, so that step needs confirmation when building on a separate host. The Makefile output paths with its default settings are:
 
-### 1. Functional Consistency Test
-
-The extended consistency test validates:
-
-- Motion-level boundaries.
-- Processing-load behaviour.
-- High-motion safety override.
-- Disabled-depth behaviour.
-- Zero target frame-time handling.
-- Deterministic scheduling decisions.
-- Processing-load saturation.
-- Repeated high-motion boundary execution.
-- 1,000-frame stress test.
-- 10,000-frame extended stress test.
-
-Expected successful output:
-
-```text
-TOTAL PASSED: 21
-TOTAL FAILED: 0
-RESULT: ALL TESTS PASSED
+```bash
+./build/x86_64-debug/adas_qnx_scheduler
+./build/x86_64-debug/adas_cpu_load_test
+./build/x86_64-debug/adas_timer_stability_test
+./build/x86_64-debug/adas_timer_priority_test
 ```
 
-### 2. Scheduler Performance Benchmark
+These commands run the scheduler/IPC benchmark, CPU-load test, timer stability test, and priority test, respectively. Run each separately as needed. The remaining Makefile outputs are the IPC server and client.
 
-The benchmark performs:
+For the separate-process IPC test, build both processes:
 
-- 1,000 warm-up iterations.
-- 10,000 measured iterations.
-- Average, minimum, and maximum latency calculations.
-- P50, P95, and P99 latency calculations.
+```bash
+make server client
+```
 
-The repeated benchmark executes multiple independent runs to examine variation in scheduler execution time.
+`adas_ipc_client` starts the server itself, using the fixed path `/tmp/adas_ipc_server` in `src/ipc_client.cpp`. Before running the client, the server executable must be made available at that path on the QNX target. The repository does not define a transfer or staging command for this step, so the exact command needs confirmation. Once the server is staged, run:
 
-### 3. CPU and Memory Monitoring
+```bash
+./build/x86_64-debug/adas_ipc_client
+```
 
-The QNX resource-monitoring test:
-
-- Runs a synthetic scheduler workload for 60 seconds.
-- Samples CPU and memory every five seconds.
-- Measures process CPU time.
-- Reports private memory reservation.
-- Tracks scheduler iterations and fuzzy-function calls.
-
-### 4. QNX IPC Test
-
-The threaded IPC test creates a QNX channel, starts a server thread, and sends scheduler requests from a client.
-
-It demonstrates:
-
-- Channel creation.
-- Client-server communication.
-- Scheduler execution inside the server.
-- Response delivery.
-- Graceful shutdown.
-
-The separate-process IPC experiment evaluates communication between distinct processes.
-
-### 5. Timer Stability Test
-
-The timer experiments use periodic timing to evaluate:
-
-- Actual timer intervals.
-- Average interval.
-- Minimum and maximum interval.
-- Average absolute jitter.
-- Maximum absolute jitter.
-- Deadline misses.
-
-### 6. Scheduling Priority Test
-
-The priority experiment compares normal thread scheduling with `SCHED_RR`.
-
-It also verifies the applied scheduling policy and priority using `pthread_getschedparam()`.
+Do not start `adas_ipc_server` separately for this client test; the client launches it as a separate process. The `tests/*.cpp` programs, including the threaded IPC test, are separate source files without Makefile targets, so their build and run commands also need confirmation.
 
 ---
 
@@ -621,19 +574,13 @@ The project includes independent tests for different scheduler and QNX behaviour
 
 The experimental results must be interpreted within the scope of the tests.
 
-1. **Synthetic workload:** CPU, memory, IPC, and timer tests use synthetic workloads. They are measurements of the complete ADAS perception pipeline.
+1. **Synthetic workload:** CPU, memory, IPC, and timer tests use synthetic workloads. They are measurements of the complete synthetic ADAS perception pipeline.
 
-2. **Complete perception pipeline on QNX:** This project validates the scheduler component and supporting QNX functionality. It does claim that YOLO, lane detection, or depth-estimation video processing runs as a complete pipeline on QNX.
+2. **Complete perception pipeline on QNX:** This project validates the scheduler component and supporting QNX functionality and also claim that YOLO, lane detection, or depth-estimation video processing runs as a complete pipeline on QNX.
 
-3. **Timer deadline misses:** The Timer V2 experiment recorded 788 deadline misses under a 1 ms tolerance. Therefore, the current results do not demonstrate consistent compliance with that deadline.
+3. **No hard real-time guarantee:** These experiments do not prove hard real-time behaviour or safety certification.
 
-4. **Priority experiment:** The recorded experiments did not establish a consistent improvement from `SCHED_RR` priority 20.
-
-5. **Memory measurement:** The reported 812 KB is private memory reservation, not total process RSS.
-
-6. **No hard real-time guarantee:** These experiments do not prove hard real-time behaviour or safety certification.
-
-7. **Virtual-machine environment:** Results were collected in the tested QNX virtual-machine environment. Performance may differ on physical automotive hardware.
+4. **Virtual-machine environment:** Results were collected in the tested QNX virtual-machine environment. Performance may differ on physical automotive hardware.
 
 ---
 
@@ -669,6 +616,13 @@ To contribute:
 6. Submit a pull request with a clear description.
 
 Please preserve the original scheduler implementation and its attribution when modifying or redistributing reused code.
+
+---
+
+## License
+This project is licensed under the MIT License.
+
+See the [LICENSE](LICENSE) file for the complete license text and terms.
 
 ---
 
